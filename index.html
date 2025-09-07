@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apna Zone - Online Shopping</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .fade-in {
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .slide-in {
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+            }
+
+            to {
+                transform: translateX(0);
+            }
+        }
+
+        .product-card:hover {
+            transform: translateY(-2px);
+            transition: all 0.3s ease;
+        }
+
+        .star-rating {
+            color: #ffa500;
+        }
+
+        .prime-badge {
+            background: linear-gradient(135deg, #00a8cc, #0073e6);
+        }
+
+        .search-suggestions {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+
+<body class="bg-gray-100 min-h-screen">
+    <!-- Top Navigation Bar -->
+    <nav class="bg-gray-900 text-white">
+        <div class="max-w-7xl mx-auto px-4">
+            <!-- Main Navigation -->
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo and Search -->
+                <div class="flex items-center flex-1">
+                    <div class="flex-shrink-0 mr-6">
+                        <h1 class="text-2xl font-bold text-white">
+                            <span class="bg-orange-500 px-2 py-1 rounded">Apna</span>Zone
+                        </h1>
+                    </div>
+
+                    <!-- Search Bar -->
+                    <div class="flex-1 max-w-2xl mx-4 relative">
+                        <div class="flex">
+                            <select id="searchCategory"
+                                class="bg-gray-200 text-gray-800 px-3 py-2 rounded-l-md border-r border-gray-300 focus:outline-none">
+                                <option value="">All</option>
+                                <option value="electronics">Electronics</option>
+                                <option value="clothing">Clothing</option>
+                                <option value="books">Books</option>
+                                <option value="home">Home & Garden</option>
+                            </select>
+                            <input type="text" id="mainSearch" placeholder="Search Apna Zone"
+                                class="flex-1 px-4 py-2 text-gray-800 focus:outline-none">
+                            <button class="bg-orange-500 hover:bg-orange-600 px-4 py-2 rounded-r-md transition-colors">
+                                🔍
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Navigation -->
+                <div class="flex items-center space-x-6">
+                    <!-- Account -->
+                    <div class="text-sm">
+                        <div id="userGreeting" class="text-xs text-gray-300">Hello, sign in</div>
+                        <button id="authBtn" class="font-semibold hover:text-orange-300 transition-colors">
+                            Account & Lists
+                        </button>
+                    </div>
+
+                    <!-- Orders -->
+                    <div class="text-sm">
+                        <div class="text-xs text-gray-300">Returns</div>
+                        <div class="font-semibold">& Orders</div>
+                    </div>
+
+                    <!-- Cart -->
+                    <button id="cartBtn" class="flex items-center hover:text-orange-300 transition-colors">
+                        <div class="relative mr-2">
+                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M3 3h2l.4 2M7 13h10l4-8H5.4m0 0L7 13m0 0l-1.5 6M7 13l-1.5 6m0 0h9"></path>
+                            </svg>
+                            <span id="cartCount"
+                                class="absolute -top-2 -right-2 bg-orange-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center font-bold">0</span>
+                        </div>
+                        <span class="font-semibold">Cart</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Secondary Navigation -->
+        <div class="bg-gray-800 border-t border-gray-700">
+            <div class="max-w-7xl mx-auto px-4">
+                <div class="flex items-center h-10 space-x-6 text-sm">
+                    <button onclick="showShop()" class="hover:text-orange-300 transition-colors">🏠 All</button>
+                    <button onclick="filterByCategory('electronics')"
+                        class="hover:text-orange-300 transition-colors">Electronics</button>
+                    <button onclick="filterByCategory('clothing')"
+                        class="hover:text-orange-300 transition-colors">Fashion</button>
+                    <button onclick="filterByCategory('books')"
+                        class="hover:text-orange-300 transition-colors">Books</button>
+                    <button onclick="filterByCategory('home')" class="hover:text-orange-300 transition-colors">Home &
+                        Garden</button>
+                    <span class="text-orange-300">Today's Deals</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div id="app" class="min-h-screen">
+
+        <!-- Auth Page -->
+        <div id="authPage" class="max-w-md mx-auto pt-12 px-4">
+            <div class="bg-white rounded-lg shadow-lg p-8 border">
+                <div class="text-center mb-6">
+                    <h1 class="text-3xl font-bold text-gray-800 mb-2">
+                        <span class="bg-orange-500 text-white px-2 py-1 rounded">Apna</span>Zone
+                    </h1>
+                    <h2 id="authTitle" class="text-2xl font-semibold text-gray-700">Sign in</h2>
+                </div>
+
+                <form id="authForm" class="space-y-4">
+                    <div id="nameField" class="hidden">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Your name</label>
+                        <input type="text" id="fullName"
+                            class="w-full px-3 py-2 border border-gray-300 rounded focus:ring-2 focus:ring-orange-500 focus:border-transparent">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Email or mobile phone number</label>
+                        <input type="email" id="email" required
+                            class="w-full px-3 py-2 border border-gray-300 rounded focus:ring-2 focus:ring-orange-500 focus:border-transparent">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                        <input type="password" id="password" required
+                            class="w-full px-3 py-2 border border-gray-300 rounded focus:ring-2 focus:ring-orange-500 focus:border-transparent">
+                    </div>
+
+                    <button type="submit"
+                        class="w-full bg-orange-500 hover:bg-orange-600 text-white py-2 rounded transition-colors font-medium">
+                        Sign in
+                    </button>
+                </form>
+
+                <div class="text-center mt-6 pt-6 border-t">
+                    <p class="text-sm text-gray-600 mb-2">New to Apna Zone?</p>
+                    <button id="toggleAuth"
+                        class="w-full bg-gray-100 hover:bg-gray-200 text-gray-800 py-2 rounded transition-colors border">
+                        Create your Apna Zone account
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Shop Page -->
+        <div id="shopPage" class="hidden">
+            <!-- Hero Banner -->
+            <div class="bg-gradient-to-r from-blue-600 to-purple-600 text-white py-12 mb-6">
+                <div class="max-w-7xl mx-auto px-4 text-center">
+                    <h2 class="text-4xl font-bold mb-4">Great deals on everything</h2>
+                    <p class="text-xl">Discover amazing products at unbeatable prices</p>
+                </div>
+            </div>
+
+            <div class="max-w-7xl mx-auto px-4">
+                <div class="flex gap-6">
+                    <!-- Sidebar Filters -->
+                    <div class="w-64 flex-shrink-0">
+                        <div class="bg-white rounded-lg shadow p-6 sticky top-4">
+                            <h3 class="text-lg font-semibold mb-4 border-b pb-2">Filters</h3>
+
+                            <!-- Category Filter -->
+                            <div class="mb-6">
+                                <h4 class="font-medium mb-3">Department</h4>
+                                <div class="space-y-2">
+                                    <label class="flex items-center">
+                                        <input type="radio" name="category" value="" class="mr-2" checked>
+                                        <span class="text-sm">All Departments</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="radio" name="category" value="electronics" class="mr-2">
+                                        <span class="text-sm">Electronics</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="radio" name="category" value="clothing" class="mr-2">
+                                        <span class="text-sm">Clothing</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="radio" name="category" value="books" class="mr-2">
+                                        <span class="text-sm">Books</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="radio" name="category" value="home" class="mr-2">
+                                        <span class="text-sm">Home & Garden</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Price Filter -->
+                            <div class="mb-6">
+                                <h4 class="font-medium mb-3">Price</h4>
+                                <input type="range" id="priceFilter" min="0" max="50000" value="50000"
+                                    class="w-full mb-2">
+                                <div class="text-sm text-gray-600">₹0 - ₹<span id="priceValue">50,000</span></div>
+                            </div>
+
+                            <!-- Prime Filter -->
+                            <div class="mb-6">
+                                <label class="flex items-center">
+                                    <input type="checkbox" id="primeFilter" class="mr-2">
+                                    <span
+                                        class="prime-badge text-white px-2 py-1 rounded text-xs font-bold">prime</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Main Content -->
+                    <div class="flex-1">
+                        <!-- Results Header -->
+                        <div class="bg-white rounded-lg shadow p-4 mb-6">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <span id="resultsCount" class="text-sm text-gray-600">1-12 of 12 results</span>
+                                </div>
+                                <div class="flex items-center space-x-4">
+                                    <span class="text-sm text-gray-600">Sort by:</span>
+                                    <select id="sortFilter" class="border border-gray-300 rounded px-3 py-1 text-sm">
+                                        <option value="featured">Featured</option>
+                                        <option value="price-low">Price: Low to High</option>
+                                        <option value="price-high">Price: High to Low</option>
+                                        <option value="rating">Customer Rating</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Products Grid -->
+                        <div id="productsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            <!-- Products will be dynamically loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cart Page -->
+        <div id="cartPage" class="hidden">
+            <div class="max-w-7xl mx-auto px-4 py-6">
+                <h1 class="text-3xl font-bold mb-6">Shopping Cart</h1>
+
+                <div class="flex gap-6">
+                    <!-- Cart Items -->
+                    <div class="flex-1">
+                        <div class="bg-white rounded-lg shadow">
+                            <div id="cartItems" class="divide-y">
+                                <!-- Cart items will be dynamically loaded here -->
+                            </div>
+                            <div id="cartEmpty" class="text-center py-16 hidden">
+                                <div class="text-8xl mb-6">🛒</div>
+                                <h2 class="text-2xl font-semibold text-gray-600 mb-4">Your Apna Zone Cart is empty</h2>
+                                <p class="text-gray-500 mb-8">Shop today's deals</p>
+                                <button onclick="showShop()"
+                                    class="bg-orange-500 hover:bg-orange-600 text-white px-8 py-3 rounded-lg transition-colors font-medium">
+                                    Continue Shopping
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Order Summary -->
+                    <div class="w-80">
+                        <div id="cartSummary" class="bg-white rounded-lg shadow p-6 sticky top-4 hidden">
+                            <h3 class="text-lg font-semibold mb-4">Order Summary</h3>
+                            <div class="space-y-3 mb-4">
+                                <div class="flex justify-between">
+                                    <span>Subtotal (<span id="itemCount">0</span> items):</span>
+                                    <span class="font-semibold">₹<span id="cartSubtotal">0</span></span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>Shipping:</span>
+                                    <span class="text-green-600 font-semibold">FREE</span>
+                                </div>
+                                <div class="border-t pt-3">
+                                    <div class="flex justify-between text-lg font-bold">
+                                        <span>Order Total:</span>
+                                        <span class="text-red-600">₹<span id="cartTotal">0</span></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <button
+                                class="w-full bg-orange-500 hover:bg-orange-600 text-white py-3 rounded-lg transition-colors font-medium mb-3">
+                                Proceed to Checkout
+                            </button>
+                            <div class="text-xs text-gray-500 text-center">
+                                By placing your order, you agree to Apna Zone's privacy notice and conditions of use.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white mt-12">
+        <div class="max-w-7xl mx-auto px-4 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <!-- Company Info -->
+                <div>
+                    <h3 class="text-lg font-bold mb-4">
+                        <span class="bg-orange-500 px-2 py-1 rounded">Apna</span>Zone
+                    </h3>
+                    <p class="text-gray-300 text-sm mb-4">Your trusted online shopping destination with amazing deals
+                        and fast delivery.</p>
+                </div>
+
+                <!-- Quick Links -->
+                <div>
+                    <h4 class="font-semibold mb-4">Quick Links</h4>
+                    <ul class="space-y-2 text-sm text-gray-300">
+                        <li><a href="#" class="hover:text-orange-300 transition-colors">About Us</a></li>
+                        <li><a href="#" class="hover:text-orange-300 transition-colors">Customer Service</a></li>
+                        <li><a href="#" class="hover:text-orange-300 transition-colors">Returns & Exchanges</a></li>
+                        <li><a href="#" class="hover:text-orange-300 transition-colors">Shipping Info</a></li>
+                    </ul>
+                </div>
+
+                <!-- Categories -->
+                <div>
+                    <h4 class="font-semibold mb-4">Categories</h4>
+                    <ul class="space-y-2 text-sm text-gray-300">
+                        <li><a href="#" onclick="filterByCategory('electronics')"
+                                class="hover:text-orange-300 transition-colors">Electronics</a></li>
+                        <li><a href="#" onclick="filterByCategory('clothing')"
+                                class="hover:text-orange-300 transition-colors">Fashion</a></li>
+                        <li><a href="#" onclick="filterByCategory('books')"
+                                class="hover:text-orange-300 transition-colors">Books</a></li>
+                        <li><a href="#" onclick="filterByCategory('home')"
+                                class="hover:text-orange-300 transition-colors">Home & Garden</a></li>
+                    </ul>
+                </div>
+
+                <!-- Contact & Social -->
+                <div>
+                    <h4 class="font-semibold mb-4">Connect With Us</h4>
+                    <div class="space-y-3">
+                        <!-- Contact Number -->
+                        <div class="flex items-center text-sm text-gray-300">
+                            <span class="mr-2">📞</span>
+                            <a href="tel:+919931312218" class="hover:text-orange-300 transition-colors">+91
+                                9931312218</a>
+                        </div>
+
+                        <!-- Social Media Links -->
+                        <div class="flex space-x-3 mt-4">
+                            <a href="https://www.linkedin.com/in/sohit-kumar-49548525a" target="_blank"
+                                class="bg-blue-600 hover:bg-blue-700 p-3 rounded-lg transition-all duration-300 transform hover:scale-105 shadow-lg"
+                                title="LinkedIn">
+                                <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
+                                    <path
+                                        d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
+                                </svg>
+                            </a>
+                            <a href="https://instagram.com/sohit4816" target="_blank"
+                                class="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 p-3 rounded-lg transition-all duration-300 transform hover:scale-105 shadow-lg"
+                                title="Instagram">
+                                <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
+                                    <path
+                                        d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
+                                </svg>
+                            </a>
+                            <a href="https://facebook.com/sohit4816" target="_blank"
+                                class="bg-blue-800 hover:bg-blue-900 p-3 rounded-lg transition-all duration-300 transform hover:scale-105 shadow-lg"
+                                title="Facebook">
+                                <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
+                                    <path
+                                        d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+                                </svg>
+                            </a>
+                            <a href="https://x.com/sohit4816" target="_blank"
+                                class="bg-black hover:bg-gray-800 p-3 rounded-lg transition-all duration-300 transform hover:scale-105 shadow-lg"
+                                title="X (Twitter)">
+                                <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
+                                    <path
+                                        d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Footer -->
+            <div class="border-t border-gray-700 mt-8 pt-8 text-center">
+                <div class="flex flex-col md:flex-row justify-between items-center text-sm text-gray-400">
+                    <p>&copy; 2024 Apna Zone. All rights reserved.</p>
+                    <div class="flex space-x-6 mt-4 md:mt-0">
+                        <a href="#" class="hover:text-orange-300 transition-colors">Privacy Policy</a>
+                        <a href="#" class="hover:text-orange-300 transition-colors">Terms of Service</a>
+                        <a href="#" class="hover:text-orange-300 transition-colors">Cookie Policy</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Enhanced product data with ratings and prime eligibility
+        const products = [
+            // Electronics
+            { id: 1, name: "Sony WH-1000XM4 Wireless Headphones", price: 24999, category: "electronics", image: "🎧", description: "Industry-leading noise canceling with Dual Noise Sensor technology", rating: 4.5, reviews: 15420, prime: true },
+            { id: 4, name: "Apple Watch Series 8", price: 33299, category: "electronics", image: "⌚", description: "Your essential companion for a healthy life is now even more powerful.", rating: 4.6, reviews: 12890, prime: true },
+            { id: 7, name: "MacBook Pro 13-inch Laptop Stand", price: 6699, category: "electronics", image: "💻", description: "Adjustable aluminum laptop stand with heat-vent design", rating: 4.5, reviews: 3421, prime: true },
+            { id: 11, name: "JBL Charge 5 Portable Bluetooth Speaker", price: 12499, category: "electronics", image: "🔊", description: "Powerful sound and a built-in powerbank to charge your devices", rating: 4.4, reviews: 8765, prime: true },
+            { id: 13, name: "Samsung Galaxy Buds Pro", price: 15999, category: "electronics", image: "🎵", description: "True wireless earbuds with intelligent ANC and 360 Audio", rating: 4.3, reviews: 9876, prime: true },
+            { id: 14, name: "iPad Air 10.9-inch", price: 54900, category: "electronics", image: "📱", description: "Powerful, colorful, and versatile. Perfect for creativity and productivity", rating: 4.7, reviews: 18234, prime: true },
+            { id: 15, name: "Canon EOS M50 Mark II Camera", price: 45999, category: "electronics", image: "📷", description: "Mirrorless camera with 4K video and live streaming capability", rating: 4.5, reviews: 5432, prime: false },
+            { id: 16, name: "Gaming Mechanical Keyboard RGB", price: 8999, category: "electronics", image: "⌨️", description: "Mechanical gaming keyboard with customizable RGB backlighting", rating: 4.2, reviews: 3456, prime: true },
+
+            // Clothing
+            { id: 2, name: "Levi's Men's 501 Original Fit Jeans", price: 4999, category: "clothing", image: "👖", description: "The original blue jean since 1873. A blank canvas for self-expression.", rating: 4.3, reviews: 8934, prime: true },
+            { id: 5, name: "Nike Air Force 1 '07", price: 7499, category: "clothing", image: "👟", description: "The radiance lives on in the Nike Air Force 1 '07, the basketball original", rating: 4.4, reviews: 5672, prime: true },
+            { id: 10, name: "Patagonia Better Sweater Fleece Jacket", price: 11699, category: "clothing", image: "🧥", description: "Classic fleece jacket made from recycled polyester", rating: 4.6, reviews: 2890, prime: false },
+            { id: 17, name: "Adidas Ultraboost 22 Running Shoes", price: 16999, category: "clothing", image: "🏃", description: "Energy-returning running shoes with responsive Boost midsole", rating: 4.5, reviews: 7654, prime: true },
+            { id: 18, name: "H&M Organic Cotton T-Shirt", price: 1299, category: "clothing", image: "👕", description: "Soft organic cotton t-shirt in classic fit with crew neck", rating: 4.1, reviews: 4321, prime: true },
+            { id: 19, name: "Zara Women's Blazer", price: 5999, category: "clothing", image: "👩‍💼", description: "Structured blazer with lapel collar and front button fastening", rating: 4.3, reviews: 2876, prime: false },
+            { id: 20, name: "Ray-Ban Aviator Sunglasses", price: 12999, category: "clothing", image: "🕶️", description: "Classic aviator sunglasses with polarized lenses", rating: 4.6, reviews: 6543, prime: true },
+            { id: 21, name: "Fossil Leather Watch", price: 8999, category: "clothing", image: "⏰", description: "Classic leather strap watch with analog display", rating: 4.2, reviews: 3210, prime: true },
+
+            // Books
+            { id: 3, name: "Clean Code: A Handbook of Agile Software Craftsmanship", price: 3599, category: "books", image: "📚", description: "Even bad code can function. But if code isn't clean, it can bring a development organization to its knees.", rating: 4.7, reviews: 2156, prime: false },
+            { id: 8, name: "Salt, Fat, Acid, Heat: Mastering the Elements", price: 2399, category: "books", image: "👨‍🍳", description: "The four fundamental elements of good cooking, explained with clarity", rating: 4.8, reviews: 4567, prime: true },
+            { id: 22, name: "Atomic Habits by James Clear", price: 1899, category: "books", image: "📖", description: "Tiny changes, remarkable results. An easy & proven way to build good habits", rating: 4.9, reviews: 25678, prime: true },
+            { id: 23, name: "The Psychology of Money", price: 2199, category: "books", image: "💰", description: "Timeless lessons on wealth, greed, and happiness by Morgan Housel", rating: 4.6, reviews: 12345, prime: true },
+            { id: 24, name: "Sapiens: A Brief History of Humankind", price: 2799, category: "books", image: "🌍", description: "How Homo Sapiens became Earth's dominant species", rating: 4.5, reviews: 18976, prime: false },
+            { id: 25, name: "The Alchemist by Paulo Coelho", price: 1599, category: "books", image: "✨", description: "A magical story about following your dreams and listening to your heart", rating: 4.4, reviews: 34567, prime: true },
+            { id: 26, name: "Think and Grow Rich", price: 1799, category: "books", image: "🧠", description: "Napoleon Hill's timeless classic on success and wealth building", rating: 4.3, reviews: 8765, prime: true },
+            { id: 27, name: "The 7 Habits of Highly Effective People", price: 2299, category: "books", image: "📈", description: "Stephen Covey's powerful lessons in personal change", rating: 4.5, reviews: 15432, prime: false },
+
+            // Home & Garden
+            { id: 6, name: "Monstera Deliciosa - Swiss Cheese Plant", price: 2099, category: "home", image: "🪴", description: "Beautiful indoor plant perfect for home decoration", rating: 4.2, reviews: 892, prime: false },
+            { id: 9, name: "Fiskars 3-Piece Garden Tool Set", price: 4199, category: "home", image: "🛠️", description: "Essential tools for gardening: trowel, transplanter, and weeder", rating: 4.3, reviews: 1234, prime: true },
+            { id: 12, name: "West Elm Mid-Century Table Lamp", price: 10899, category: "home", image: "💡", description: "Sleek mid-century modern design with brass accents", rating: 4.1, reviews: 567, prime: true },
+            { id: 28, name: "IKEA Hemnes Bookshelf", price: 8999, category: "home", image: "📚", description: "Solid wood bookshelf with adjustable shelves", rating: 4.4, reviews: 3456, prime: false },
+            { id: 29, name: "Philips Air Purifier", price: 18999, category: "home", image: "🌬️", description: "HEPA filter air purifier removes 99.97% of particles", rating: 4.5, reviews: 2345, prime: true },
+            { id: 30, name: "Ceramic Dinner Set (24 pieces)", price: 5999, category: "home", image: "🍽️", description: "Elegant ceramic dinner set for 6 people", rating: 4.2, reviews: 1876, prime: true },
+            { id: 31, name: "Memory Foam Mattress Topper", price: 12999, category: "home", image: "🛏️", description: "3-inch memory foam mattress topper for better sleep", rating: 4.3, reviews: 4321, prime: false },
+            { id: 32, name: "Smart Home Security Camera", price: 7999, category: "home", image: "📹", description: "1080p WiFi security camera with night vision", rating: 4.1, reviews: 2987, prime: true }
+        ];
+
+        // Application state
+        let currentUser = null;
+        let currentPage = 'auth';
+        let cart = [];
+        let filteredProducts = [...products];
+        let isSignUp = false;
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function () {
+            loadUserData();
+            setupEventListeners();
+            updateUI();
+        });
+
+        function setupEventListeners() {
+            // Auth form
+            document.getElementById('authForm').addEventListener('submit', handleAuth);
+            document.getElementById('toggleAuth').addEventListener('click', toggleAuthMode);
+
+            // Navigation
+            document.getElementById('authBtn').addEventListener('click', handleAuthButton);
+            document.getElementById('cartBtn').addEventListener('click', showCart);
+
+            // Search
+            document.getElementById('mainSearch').addEventListener('input', applyFilters);
+            document.getElementById('searchCategory').addEventListener('change', applyFilters);
+
+            // Filters
+            document.querySelectorAll('input[name="category"]').forEach(radio => {
+                radio.addEventListener('change', applyFilters);
+            });
+            document.getElementById('priceFilter').addEventListener('input', updatePriceDisplay);
+            document.getElementById('priceFilter').addEventListener('change', applyFilters);
+            document.getElementById('primeFilter').addEventListener('change', applyFilters);
+            document.getElementById('sortFilter').addEventListener('change', applyFilters);
+        }
+
+        function loadUserData() {
+            const userData = localStorage.getItem('shopease_user');
+            const cartData = localStorage.getItem('shopease_cart');
+
+            if (userData) {
+                currentUser = JSON.parse(userData);
+                currentPage = 'shop';
+            }
+
+            if (cartData) {
+                cart = JSON.parse(cartData);
+            }
+        }
+
+        function saveUserData() {
+            if (currentUser) {
+                localStorage.setItem('shopease_user', JSON.stringify(currentUser));
+            }
+            localStorage.setItem('shopease_cart', JSON.stringify(cart));
+        }
+
+        function handleAuth(e) {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const fullName = document.getElementById('fullName').value;
+
+            if (isSignUp) {
+                currentUser = {
+                    id: Date.now(),
+                    email: email,
+                    name: fullName || email.split('@')[0],
+                    token: 'jwt_token_' + Date.now()
+                };
+            } else {
+                currentUser = {
+                    id: 1,
+                    email: email,
+                    name: email.split('@')[0],
+                    token: 'jwt_token_' + Date.now()
+                };
+            }
+
+            currentPage = 'shop';
+            saveUserData();
+            updateUI();
+        }
+
+        function toggleAuthMode() {
+            isSignUp = !isSignUp;
+            const title = document.getElementById('authTitle');
+            const nameField = document.getElementById('nameField');
+            const toggleBtn = document.getElementById('toggleAuth');
+            const submitBtn = document.querySelector('#authForm button[type="submit"]');
+
+            if (isSignUp) {
+                title.textContent = 'Create account';
+                nameField.classList.remove('hidden');
+                toggleBtn.textContent = 'Already have an account? Sign in';
+                submitBtn.textContent = 'Create your Apna Zone account';
+            } else {
+                title.textContent = 'Sign in';
+                nameField.classList.add('hidden');
+                toggleBtn.textContent = 'Create your Apna Zone account';
+                submitBtn.textContent = 'Sign in';
+            }
+        }
+
+        function handleAuthButton() {
+            if (currentUser) {
+                currentUser = null;
+                currentPage = 'auth';
+                localStorage.removeItem('shopease_user');
+                updateUI();
+            } else {
+                currentPage = 'auth';
+                updateUI();
+            }
+        }
+
+        function showShop() {
+            currentPage = 'shop';
+            updateUI();
+            applyFilters();
+        }
+
+        function showCart() {
+            if (!currentUser) {
+                alert('Please sign in to view your cart');
+                return;
+            }
+            currentPage = 'cart';
+            updateUI();
+            renderCart();
+        }
+
+        function filterByCategory(category) {
+            if (currentPage !== 'shop') showShop();
+            document.querySelector(`input[name="category"][value="${category}"]`).checked = true;
+            applyFilters();
+        }
+
+        function updateUI() {
+            // Hide all pages
+            document.getElementById('authPage').classList.add('hidden');
+            document.getElementById('shopPage').classList.add('hidden');
+            document.getElementById('cartPage').classList.add('hidden');
+
+            // Show current page
+            document.getElementById(currentPage + 'Page').classList.remove('hidden');
+            document.getElementById(currentPage + 'Page').classList.add('fade-in');
+
+            // Update navigation
+            const authBtn = document.getElementById('authBtn');
+            const userGreeting = document.getElementById('userGreeting');
+
+            if (currentUser) {
+                authBtn.textContent = 'Sign Out';
+                userGreeting.textContent = `Hello, ${currentUser.name}`;
+                if (currentPage === 'auth') {
+                    showShop();
+                    return;
+                }
+            } else {
+                authBtn.textContent = 'Account & Lists';
+                userGreeting.textContent = 'Hello, sign in';
+            }
+
+            updateCartCount();
+        }
+
+        function updatePriceDisplay() {
+            const priceValue = document.getElementById('priceFilter').value;
+            document.getElementById('priceValue').textContent = parseInt(priceValue).toLocaleString('en-IN');
+        }
+
+        function applyFilters() {
+            const selectedCategory = document.querySelector('input[name="category"]:checked')?.value || '';
+            const searchCategory = document.getElementById('searchCategory')?.value || '';
+            const maxPrice = parseFloat(document.getElementById('priceFilter')?.value || 50000);
+            const search = document.getElementById('mainSearch')?.value.toLowerCase() || '';
+            const primeOnly = document.getElementById('primeFilter')?.checked || false;
+            const sortBy = document.getElementById('sortFilter')?.value || 'featured';
+
+            // Apply category filter (sidebar takes precedence over search dropdown)
+            const categoryFilter = selectedCategory || searchCategory;
+
+            filteredProducts = products.filter(product => {
+                const matchesCategory = !categoryFilter || product.category === categoryFilter;
+                const matchesPrice = product.price <= maxPrice;
+                const matchesSearch = !search ||
+                    product.name.toLowerCase().includes(search) ||
+                    product.description.toLowerCase().includes(search);
+                const matchesPrime = !primeOnly || product.prime;
+
+                return matchesCategory && matchesPrice && matchesSearch && matchesPrime;
+            });
+
+            // Apply sorting
+            switch (sortBy) {
+                case 'price-low':
+                    filteredProducts.sort((a, b) => a.price - b.price);
+                    break;
+                case 'price-high':
+                    filteredProducts.sort((a, b) => b.price - a.price);
+                    break;
+                case 'rating':
+                    filteredProducts.sort((a, b) => b.rating - a.rating);
+                    break;
+                default:
+                    // Keep original order for featured
+                    break;
+            }
+
+            renderProducts();
+            updateResultsCount();
+        }
+
+        function updateResultsCount() {
+            const count = filteredProducts.length;
+            const resultsCount = document.getElementById('resultsCount');
+            if (resultsCount) {
+                resultsCount.textContent = count > 0 ? `1-${count} of ${count} results` : 'No results found';
+            }
+        }
+
+        function renderProducts() {
+            const grid = document.getElementById('productsGrid');
+            if (!grid) return;
+
+            grid.innerHTML = '';
+
+            filteredProducts.forEach(product => {
+                const productCard = document.createElement('div');
+                productCard.className = 'bg-white rounded-lg shadow hover:shadow-lg transition-all product-card border';
+
+                const stars = '★'.repeat(Math.floor(product.rating)) + '☆'.repeat(5 - Math.floor(product.rating));
+
+                productCard.innerHTML = `
+                    <div class="p-6">
+                        <div class="text-6xl mb-4 text-center">${product.image}</div>
+                        <h3 class="text-lg font-medium mb-2 text-blue-600 hover:text-orange-600 cursor-pointer line-clamp-2">${product.name}</h3>
+                        <div class="flex items-center mb-2">
+                            <span class="star-rating text-sm">${stars}</span>
+                            <span class="text-sm text-gray-600 ml-2">${product.rating}</span>
+                            <span class="text-sm text-blue-600 ml-1">(${product.reviews.toLocaleString()})</span>
+                        </div>
+                        <p class="text-gray-600 text-sm mb-4 line-clamp-2">${product.description}</p>
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <span class="text-2xl font-bold text-red-600">₹${product.price.toLocaleString('en-IN')}</span>
+                                ${product.prime ? '<div class="prime-badge text-white px-2 py-1 rounded text-xs font-bold inline-block mt-1">prime</div>' : ''}
+                            </div>
+                        </div>
+                        <button onclick="addToCart(${product.id})" class="w-full bg-orange-500 hover:bg-orange-600 text-white py-2 rounded transition-colors font-medium">
+                            Add to Cart
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(productCard);
+            });
+        }
+
+        function addToCart(productId) {
+            if (!currentUser) {
+                alert('Please sign in to add items to cart');
+                return;
+            }
+
+            const product = products.find(p => p.id === productId);
+            const existingItem = cart.find(item => item.id === productId);
+
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({ ...product, quantity: 1 });
+            }
+
+            saveUserData();
+            updateCartCount();
+
+            // Show success feedback
+            const button = event.target;
+            const originalText = button.textContent;
+            button.textContent = 'Added to Cart!';
+            button.classList.remove('bg-orange-500', 'hover:bg-orange-600');
+            button.classList.add('bg-green-600');
+            setTimeout(() => {
+                button.textContent = originalText;
+                button.classList.remove('bg-green-600');
+                button.classList.add('bg-orange-500', 'hover:bg-orange-600');
+            }, 1500);
+        }
+
+        function removeFromCart(productId) {
+            cart = cart.filter(item => item.id !== productId);
+            saveUserData();
+            updateCartCount();
+            renderCart();
+        }
+
+        function updateQuantity(productId, change) {
+            const item = cart.find(item => item.id === productId);
+            if (item) {
+                item.quantity += change;
+                if (item.quantity <= 0) {
+                    removeFromCart(productId);
+                } else {
+                    saveUserData();
+                    renderCart();
+                }
+            }
+        }
+
+        function updateCartCount() {
+            const count = cart.reduce((total, item) => total + item.quantity, 0);
+            document.getElementById('cartCount').textContent = count;
+        }
+
+        function renderCart() {
+            const cartItems = document.getElementById('cartItems');
+            const cartEmpty = document.getElementById('cartEmpty');
+            const cartSummary = document.getElementById('cartSummary');
+
+            if (cart.length === 0) {
+                cartItems.innerHTML = '';
+                cartEmpty.classList.remove('hidden');
+                cartSummary.classList.add('hidden');
+                return;
+            }
+
+            cartEmpty.classList.add('hidden');
+            cartSummary.classList.remove('hidden');
+
+            cartItems.innerHTML = cart.map(item => `
+                <div class="p-6">
+                    <div class="flex items-start space-x-4">
+                        <div class="text-4xl flex-shrink-0">${item.image}</div>
+                        <div class="flex-1">
+                            <h3 class="font-medium text-lg mb-1">${item.name}</h3>
+                            <p class="text-green-600 text-sm mb-2">In Stock</p>
+                            ${item.prime ? '<div class="prime-badge text-white px-2 py-1 rounded text-xs font-bold inline-block mb-2">prime</div>' : ''}
+                            <div class="flex items-center space-x-4">
+                                <div class="flex items-center border rounded">
+                                    <button onclick="updateQuantity(${item.id}, -1)" class="px-3 py-1 hover:bg-gray-100">-</button>
+                                    <span class="px-3 py-1 border-x">${item.quantity}</span>
+                                    <button onclick="updateQuantity(${item.id}, 1)" class="px-3 py-1 hover:bg-gray-100">+</button>
+                                </div>
+                                <button onclick="removeFromCart(${item.id})" class="text-blue-600 hover:text-orange-600 text-sm">Delete</button>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-xl font-bold">₹${(item.price * item.quantity).toLocaleString('en-IN')}</div>
+                            <div class="text-sm text-gray-600">₹${item.price.toLocaleString('en-IN')} each</div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const itemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+
+            document.getElementById('cartSubtotal').textContent = total.toLocaleString('en-IN');
+            document.getElementById('cartTotal').textContent = total.toLocaleString('en-IN');
+            document.getElementById('itemCount').textContent = itemCount;
+        }
+
+        // Initialize the app
+        updateUI();
+        if (currentPage === 'shop') {
+            applyFilters();
+        }
+    </script>
+    <script>(function () { function c() { var b = a.contentDocument || a.contentWindow.document; if (b) { var d = b.createElement('script'); d.innerHTML = "window.__CF$cv$params={r:'97b6225fb65ba6dc',t:'MTc1NzI0NzM1NS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);"; b.getElementsByTagName('head')[0].appendChild(d) } } if (document.body) { var a = document.createElement('iframe'); a.height = 1; a.width = 1; a.style.position = 'absolute'; a.style.top = 0; a.style.left = 0; a.style.border = 'none'; a.style.visibility = 'hidden'; document.body.appendChild(a); if ('loading' !== document.readyState) c(); else if (window.addEventListener) document.addEventListener('DOMContentLoaded', c); else { var e = document.onreadystatechange || function () { }; document.onreadystatechange = function (b) { e(b); 'loading' !== document.readyState && (document.onreadystatechange = e, c()) } } } })();</script>
+</body>
+
+</html>
